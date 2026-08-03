@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.example.my_java_maven_app.mapper.UserMapper">
+<mapper namespace="com.example.myjavamavenapp.mapper.UserMapper">
 
     <!-- 公共字段映射：注解和XML方法都可以复用，避免重复配置 -->
-    <resultMap id="userResultMap" type="com.example.my_java_maven_app.model.User">
+    <resultMap id="userResultMap" type="com.example.myjavamavenapp.model.User">
         <id property="id" column="id"/>
         <result property="username" column="username"/>
         <result property="email" column="email"/>

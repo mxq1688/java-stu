@@ -1,4 +1,4 @@
-package com.example.my_java_maven_app.controller;
+package com.example.myjavamavenapp.controller;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

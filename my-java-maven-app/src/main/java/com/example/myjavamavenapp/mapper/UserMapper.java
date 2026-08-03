@@ -1,7 +1,7 @@
-package com.example.my_java_maven_app.mapper;
+package com.example.myjavamavenapp.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.example.my_java_maven_app.model.User;
+import com.example.myjavamavenapp.model.User;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;

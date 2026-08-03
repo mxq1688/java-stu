@@ -1,4 +1,4 @@
-package com.example.my_java_maven_app;
+package com.example.myjavamavenapp;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
