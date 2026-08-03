@@ -1,8 +1,14 @@
 package com.example.my_java_maven_app.model;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.time.LocalDateTime;
 
+@TableName("`user`") // MyBatis-Plus注解：指定对应数据库表名，加反引号避免user关键字冲突
 public class User {
+    @TableId(type = IdType.AUTO) // MyBatis-Plus注解：指定主键，自增策略
     private Long id;
     private String username;
     private String email;
