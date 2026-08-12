@@ -1,5 +1,6 @@
 package com.example.myjavamavenapp.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.myjavamavenapp.dto.CreateUserRequest;
@@ -9,11 +10,10 @@ import com.example.myjavamavenapp.mapper.UserMapper;
 import com.example.myjavamavenapp.model.User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * 用户业务逻辑层
@@ -37,28 +37,27 @@ public class UserService {
     // ==============================================
 
     /**
-     * 分页查询用户列表
-     * @param pageNum 页码，从1开始
+     * 分页查询用户列表，支持按用户名、邮箱模糊过滤
+     * @param pageNum  页码，从1开始
      * @param pageSize 每页条数
+     * @param username 用户名（模糊匹配，传空或null则忽略）
+     * @param email    邮箱（模糊匹配，传空或null则忽略）
      * @return 分页结果，包含总条数、总页数、当前页数据
      */
     public IPage<UserResponse> pageUsers(Integer pageNum, Integer pageSize, String username, String email) {
         Page<User> page = new Page<>(pageNum, pageSize);
-        // TODO 这里可以用MP的LambdaQueryWrapper构造条件分页，暂时用全量查询分页做演示
-        IPage<User> userPage = userMapper.selectPage(page, null);
-        // 转换分页结果里的实体为DTO
+        // 使用MyBatis-Plus的LambdaQueryWrapper动态构造查询条件
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        // 用户名不为空时，加模糊查询条件
+        wrapper.like(StringUtils.hasText(username), User::getUsername, username);
+        // 邮箱不为空时，加模糊查询条件
+        wrapper.like(StringUtils.hasText(email), User::getEmail, email);
+        // 按ID升序排列
+        wrapper.orderByAsc(User::getId);
+        // 执行分页查询
+        IPage<User> userPage = userMapper.selectPage(page, wrapper);
+        // 将分页结果中的User实体批量转换为UserResponse DTO
         return userPage.convert(this::convertToResponse);
-    }
-
-    /**
-     * 查询所有用户列表（仅用于少量数据场景，生产环境推荐分页查询）
-     * @return 全部用户响应DTO列表
-     */
-    public List<UserResponse> findAll() {
-        // 实体转DTO后返回
-        return userMapper.findAll().stream()
-                .map(this::convertToResponse)
-                .collect(Collectors.toList());
     }
 
     /**
@@ -70,19 +69,6 @@ public class UserService {
         // 调用MyBatis-Plus内置selectById方法，查询不到返回null，手动包装为Optional后转DTO
         return Optional.ofNullable(userMapper.selectById(id))
                 .map(this::convertToResponse);
-    }
-
-    /**
-     * 动态条件查询用户
-     * @param username 用户名（模糊匹配，传空或null则忽略该条件）
-     * @param email 邮箱（模糊匹配，传空或null则忽略该条件）
-     * @return 符合条件的用户响应DTO列表
-     */
-    public List<UserResponse> findByCriteria(String username, String email) {
-        // 实体转DTO后返回
-        return userMapper.findByCriteria(username, email).stream()
-                .map(this::convertToResponse)
-                .collect(Collectors.toList());
     }
 
     // ==============================================

@@ -12,13 +12,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 /**
  * 用户管理 RESTful API
  *
  * 标准 REST 端点：
- * GET    /api/users       获取所有用户
+ * GET    /api/users       获取用户列表（默认分页，支持条件过滤）
  * GET    /api/users/{id}  获取单个用户
  * POST   /api/users       创建新用户
  * PUT    /api/users/{id}  更新用户
@@ -35,30 +33,20 @@ public class UserController {
     }
 
     /**
-     * 获取用户列表，支持分页和按条件过滤
-     * GET /api/users?pageNum=1&pageSize=10 分页查询
-     * GET /api/users?username=zhang 条件查询
-     * GET /api/users 全量查询（仅适合数据量小的场景）
+     * 分页查询用户列表，支持按用户名、邮箱模糊过滤
+     * GET /api/users                          默认第1页，每页10条
+     * GET /api/users?pageNum=2&pageSize=20    自定义分页参数
+     * GET /api/users?username=zhang           按用户名模糊搜索（默认分页）
+     * GET /api/users?email=@gmail.com         按邮箱模糊搜索（默认分页）
      */
     @GetMapping
-    public ResponseEntity<Result<?>> getUsers(
-            @RequestParam(required = false) Integer pageNum,
-            @RequestParam(required = false) Integer pageSize,
+    public ResponseEntity<Result<IPage<UserResponse>>> getUsers(
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestParam(required = false) String username,
             @RequestParam(required = false) String email) {
-        // 如果传了分页参数，走分页查询
-        if (pageNum != null && pageSize != null) {
-            IPage<UserResponse> pageResult = userService.pageUsers(pageNum, pageSize, username, email);
-            return ResponseEntity.ok(Result.success(pageResult));
-        }
-        // 否则走普通查询
-        List<UserResponse> users;
-        if (username != null || email != null) {
-            users = userService.findByCriteria(username, email);
-        } else {
-            users = userService.findAll();
-        }
-        return ResponseEntity.ok(Result.success(users));
+        IPage<UserResponse> pageResult = userService.pageUsers(pageNum, pageSize, username, email);
+        return ResponseEntity.ok(Result.success(pageResult));
     }
 
     /**
