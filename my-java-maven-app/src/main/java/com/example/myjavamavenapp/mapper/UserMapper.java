@@ -1,6 +1,7 @@
 package com.example.myjavamavenapp.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.example.myjavamavenapp.model.User;
 import org.apache.ibatis.annotations.*;
 
@@ -66,4 +67,86 @@ public interface UserMapper extends BaseMapper<User> {
      * 典型动态SQL场景，XML是最佳实现方式
      */
     int updateSelective(User user);
+
+    /**
+     * 方式③：纯 MyBatis XML — 按 ID 查询
+     */
+    User findByIdFromXml(@Param("id") Long id);
+
+    /**
+     * 方式④：MyBatis 注解 SQL — 按 ID 查询
+     */
+    @Select("""
+            SELECT id, username, email, name, created_at, updated_at
+            FROM `user`
+            WHERE id = #{id}
+            """)
+    @ResultMap("userResultMap")
+    User findByIdByAnnotation(@Param("id") Long id);
+
+    /**
+     * 方式③：纯 MyBatis XML 手动分页 — 查当前页数据
+     */
+    List<User> findByCriteriaPage(@Param("username") String username,
+                                  @Param("email") String email,
+                                  @Param("offset") int offset,
+                                  @Param("limit") int limit);
+
+    /**
+     * 方式③：纯 MyBatis XML 手动分页 — 查总条数
+     */
+    long countByCriteria(@Param("username") String username,
+                         @Param("email") String email);
+
+    /**
+     * 方式④：MyBatis 注解 SQL 手动分页 — 查当前页数据
+     */
+    @Select("""
+            <script>
+            SELECT id, username, email, name, created_at, updated_at
+            FROM `user`
+            <where>
+                <if test="username != null and username != ''">
+                    AND username LIKE CONCAT('%', #{username}, '%')
+                </if>
+                <if test="email != null and email != ''">
+                    AND email LIKE CONCAT('%', #{email}, '%')
+                </if>
+            </where>
+            ORDER BY id
+            LIMIT #{offset}, #{limit}
+            </script>
+            """)
+    @ResultMap("userResultMap")
+    List<User> findByCriteriaPageByAnnotation(@Param("username") String username,
+                                              @Param("email") String email,
+                                              @Param("offset") int offset,
+                                              @Param("limit") int limit);
+
+    /**
+     * 方式④：MyBatis 注解 SQL 手动分页 — 查总条数
+     */
+    @Select("""
+            <script>
+            SELECT COUNT(*)
+            FROM `user`
+            <where>
+                <if test="username != null and username != ''">
+                    AND username LIKE CONCAT('%', #{username}, '%')
+                </if>
+                <if test="email != null and email != ''">
+                    AND email LIKE CONCAT('%', #{email}, '%')
+                </if>
+            </where>
+            </script>
+            """)
+    long countByCriteriaByAnnotation(@Param("username") String username,
+                                     @Param("email") String email);
+
+    /**
+     * 方式⑤：自定义 XML SQL + MyBatis-Plus 自动分页
+     */
+    IPage<User> selectUserPage(IPage<User> page,
+                               @Param("username") String username,
+                               @Param("email") String email);
 }

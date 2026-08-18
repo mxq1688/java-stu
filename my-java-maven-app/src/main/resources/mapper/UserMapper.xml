@@ -17,10 +17,7 @@
     <!-- 这里只写复杂动态SQL，简单SQL已经用注解/MP实现 -->
     <!-- ============================================== -->
 
-    <!-- 动态条件查询：XML方式动态SQL -->
-    <select id="findByCriteria" resultMap="userResultMap">
-        SELECT id, username, email, name, created_at, updated_at
-        FROM `user`
+    <sql id="userCriteriaWhere">
         <where>
             <if test="username != null and username != ''">
                 AND username LIKE CONCAT('%', #{username}, '%')
@@ -29,6 +26,43 @@
                 AND email LIKE CONCAT('%', #{email}, '%')
             </if>
         </where>
+    </sql>
+
+    <!-- 方式③：纯 MyBatis XML — 按 ID 查询 -->
+    <select id="findByIdFromXml" resultMap="userResultMap">
+        SELECT id, username, email, name, created_at, updated_at
+        FROM `user`
+        WHERE id = #{id}
+    </select>
+
+    <!-- 动态条件查询：XML方式动态SQL -->
+    <select id="findByCriteria" resultMap="userResultMap">
+        SELECT id, username, email, name, created_at, updated_at
+        FROM `user`
+        <include refid="userCriteriaWhere"/>
+        ORDER BY id
+    </select>
+
+    <!-- 方式③：纯 MyBatis XML 手动分页 -->
+    <select id="findByCriteriaPage" resultMap="userResultMap">
+        SELECT id, username, email, name, created_at, updated_at
+        FROM `user`
+        <include refid="userCriteriaWhere"/>
+        ORDER BY id
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByCriteria" resultType="long">
+        SELECT COUNT(*)
+        FROM `user`
+        <include refid="userCriteriaWhere"/>
+    </select>
+
+    <!-- 方式⑤：自定义 XML + MyBatis-Plus 自动分页（MP 会自动追加 LIMIT 和 COUNT） -->
+    <select id="selectUserPage" resultMap="userResultMap">
+        SELECT id, username, email, name, created_at, updated_at
+        FROM `user`
+        <include refid="userCriteriaWhere"/>
         ORDER BY id
     </select>
 
