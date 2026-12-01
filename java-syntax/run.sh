@@ -1,26 +1,50 @@
 #!/usr/bin/env bash
-# Java 学习练习一键运行
-# 用法: ./run.sh 01  (默认 01)   01~06 直接跑源码，07 走 Maven
+# Java 快速入门 — 一键运行指定章节
+# 用法:
+#   ./run.sh            # 跑全部
+#   ./run.sh 01         # 只跑 01-basics
+#   ./run.sh 02 03      # 跑 02 和 03
 set -euo pipefail
 cd "$(dirname "$0")"
 
-num=${1:-01}
-num=$(printf "%02d" "$((10#$num))")
-dir=$(ls -d "./${num}"-*/ 2>/dev/null | head -1)
+# 可用章节
+all_chapters=(01-basics 02-oop 03-collections 04-exceptions-io 05-stdlib 06-concurrency)
+declare -A main_class=(
+    ["01-basics"]="Basics"
+    ["02-oop"]="Oop"
+    ["03-collections"]="CollectionsDemo"
+    ["04-exceptions-io"]="ExceptionsAndIo"
+    ["05-stdlib"]="StdLib"
+    ["06-concurrency"]="Concurrency"
+)
 
-if [ -z "$dir" ]; then
-  echo "没有找到第 ${num} 章，可用的章节："
-  ls -d ./*/ | grep -E '^\./[0-9]{2}-' || true
-  exit 1
-fi
-
-if [ -f "${dir}pom.xml" ]; then
-  # Maven 工程章节：编译、跑 main、跑测试
-  cd "$dir"
-  mvn -q compile
-  java -Dfile.encoding=UTF-8 -cp target/classes com.example.App
-  echo "--- mvn test ---"
-  mvn -q test
+# 解析参数
+targets=()
+if [ $# -eq 0 ]; then
+    targets=("${all_chapters[@]}")
 else
-  java -Dfile.encoding=UTF-8 "${dir}"*.java
+    for arg in "$@"; do
+        # 支持 01 或 01-basics 格式
+        full=$(echo "$arg" | grep -qE '^[0-9]+-' && echo "$arg" || true)
+        if [ -z "$full" ]; then
+            for ch in "${all_chapters[@]}"; do
+                if [[ "$ch" == ${arg}-* ]]; then
+                    full="$ch"
+                    break
+                fi
+            done
+        fi
+        if [ -z "$full" ]; then
+            echo "❌ 未知章节: $arg"
+            exit 1
+        fi
+        targets+=("$full")
+    done
 fi
+
+# 运行
+for ch in "${targets[@]}"; do
+    echo ""
+    echo "========== $ch =========="
+    java -Dfile.encoding=UTF-8 "$ch/${main_class[$ch]}.java"
+done
